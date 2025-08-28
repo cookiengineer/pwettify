@@ -1,4 +1,4 @@
-package js
+package jsx
 
 import "strings"
 

@@ -1,4 +1,4 @@
-package js
+package jsx
 
 import "github.com/evanw/esbuild/pkg/api"
 

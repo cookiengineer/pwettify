@@ -1,4 +1,4 @@
-package js
+package tsx
 
 import "github.com/evanw/esbuild/pkg/api"
 

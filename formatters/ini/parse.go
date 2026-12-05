@@ -1,11 +1,13 @@
 package ini
 
+import "encoding/binary"
 import "strings"
 import "unicode"
+import "unicode/utf16"
 
 func parse(buffer []byte) []line {
 
-	text := string(buffer)
+	text := decode(buffer)
 	text = strings.TrimPrefix(text, "\ufeff")
 	text = strings.ReplaceAll(text, "\r\n", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")
@@ -149,6 +151,36 @@ func splitInlineComment(value string) (string, string, bool) {
 	}
 
 	return strings.TrimSpace(value), "", false
+
+}
+
+func decode(buffer []byte) string {
+
+	if len(buffer) >= 2 {
+
+		if buffer[0] == 0xFF && buffer[1] == 0xFE {
+			return decodeUTF16(buffer[2:], binary.LittleEndian)
+		}
+
+		if buffer[0] == 0xFE && buffer[1] == 0xFF {
+			return decodeUTF16(buffer[2:], binary.BigEndian)
+		}
+
+	}
+
+	return string(buffer)
+
+}
+
+func decodeUTF16(buffer []byte, order binary.ByteOrder) string {
+
+	units := make([]uint16, 0, len(buffer)/2)
+
+	for index := 0; index+1 < len(buffer); index += 2 {
+		units = append(units, order.Uint16(buffer[index:index+2]))
+	}
+
+	return string(utf16.Decode(units))
 
 }
 

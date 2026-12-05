@@ -4,7 +4,7 @@ import "strings"
 
 func Supports(buffer []byte) bool {
 
-	text := string(buffer)
+	text := decode(buffer)
 	text = strings.TrimPrefix(text, "\ufeff")
 
 	trimmed := strings.TrimSpace(text)

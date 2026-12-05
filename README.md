@@ -88,7 +88,7 @@ Aliases are registered for common variants:
 - YAML: `yml`
 - JavaScript: `cjs`
 - TypeScript: `mts`, `cts`
-- INI: `cfg`, `conf`, `properties`, `editorconfig`, `gitconfig`, `desktop`, `inf`, `url`, `env`, `service`
+- INI: `cfg`, `conf`, `properties`, `editorconfig`, `gitconfig`, `desktop`, `inf`, `url`, `service`
 - CSV: `tsv`
 - SQL: `ddl`, `pgsql`, `mysql`
 - Shell: `sh`, `bash`, `zsh`, `mksh`

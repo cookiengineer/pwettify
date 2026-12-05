@@ -1,5 +1,6 @@
 package ini
 
+import "encoding/binary"
 import "strings"
 import "testing"
 
@@ -42,6 +43,30 @@ func TestFormatPreservesComments(t *testing.T) {
 
 	if strings.Contains(result, "; another") == false {
 		t.Fatalf("trailing comment was lost:\n%s", result)
+	}
+
+}
+
+func TestFormatUTF16(t *testing.T) {
+
+	units := []uint16{'[', 's', 'e', 'r', 'v', 'e', 'r', ']', '\r', '\n', 'h', 'o', 's', 't', '=', 'l', 'o', 'c', 'a', 'l', 'h', 'o', 's', 't', '\r', '\n'}
+	input := make([]byte, 2+len(units)*2)
+
+	input[0] = 0xFF
+	input[1] = 0xFE
+
+	for index, unit := range units {
+		binary.LittleEndian.PutUint16(input[2+index*2:], unit)
+	}
+
+	output, err := Format(input)
+
+	if err != nil {
+		t.Fatalf("Format returned error: %v", err)
+	}
+
+	if string(output) != "[server]\nhost = localhost\n" {
+		t.Fatalf("unexpected UTF-16 output:\n%s", output)
 	}
 
 }

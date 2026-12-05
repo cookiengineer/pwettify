@@ -65,7 +65,7 @@ func init() {
 
 	register(htmlFormatter, "htm", "html")
 
-	register(iniFormatter, "ini", "cfg", "conf", "properties", "editorconfig", "gitconfig", "desktop", "inf", "url", "env", "service")
+	register(iniFormatter, "ini", "cfg", "conf", "properties", "editorconfig", "gitconfig", "desktop", "inf", "url", "service")
 
 	register(jsFormatter, "js", "cjs")
 	register(jsonFormatter, "json", "geojson", "har", "ipynb")

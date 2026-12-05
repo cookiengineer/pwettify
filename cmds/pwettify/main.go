@@ -1,6 +1,8 @@
 package main
 
 import "pwettify/formatters"
+import "pwettify/unpack"
+import "bytes"
 import "fmt"
 import "os"
 import "path/filepath"
@@ -14,6 +16,8 @@ func showHelp() {
 	for ext, _ := range formatters.Formatters {
 		extensions = append(extensions, ext)
 	}
+
+	extensions = append(extensions, "vbe", "jse")
 
 	sort.Strings(extensions)
 
@@ -109,6 +113,95 @@ func formatBuffer(extension string, buffer []byte) ([]byte, error) {
 
 }
 
+func process(extension string, buffer []byte, depth int) ([]byte, error) {
+
+	if depth > unpack.MaxDepth {
+		return buffer, fmt.Errorf("maximum unwrap depth exceeded")
+	}
+
+	if extension == "vbe" || extension == "jse" {
+
+		if decoded, ok := unpack.DecodeVBE(buffer); ok {
+
+			inner := "vbs"
+
+			if extension == "jse" {
+				inner = "js"
+			}
+
+			output, err := process(inner, decoded, depth+1)
+
+			if extension == "vbe" && err != nil && unpack.LooksText(decoded) {
+				return output, nil
+			}
+
+			return output, err
+
+		}
+
+	}
+
+	if extension == "pdf" || bytes.HasPrefix(buffer, []byte("%PDF-")) {
+
+		if scripts, ok := unpack.ExtractPDFJavaScript(buffer); ok {
+			return process("js", scripts, depth+1)
+		}
+
+	}
+
+	if archive, ok := unpack.FindArchive(buffer); ok {
+
+		var result bytes.Buffer
+
+		err := archive.Walk(buffer, func(entry unpack.Entry) error {
+
+			output, _ := process(extensionOf(entry.Name), entry.Data, depth+1)
+
+			result.WriteString("=== " + entry.Name + " ===\n")
+
+			if unpack.LooksText(output) == false {
+				result.WriteString(fmt.Sprintf("[binary, %d bytes]\n", len(entry.Data)))
+				return nil
+			}
+
+			result.Write(output)
+
+			if len(output) > 0 && output[len(output)-1] != '\n' {
+				result.WriteByte('\n')
+			}
+
+			return nil
+
+		})
+
+		if err != nil {
+			return result.Bytes(), err
+		}
+
+		return result.Bytes(), nil
+
+	}
+
+	if decoder, ok := unpack.FindDecoder(buffer); ok {
+
+		decoded, inner, err := decoder.Decode(buffer)
+
+		if err == nil {
+
+			if inner == "" {
+				inner = extension
+			}
+
+			return process(inner, decoded, depth+1)
+
+		}
+
+	}
+
+	return formatBuffer(extension, buffer)
+
+}
+
 func main() {
 
 	if len(os.Args) != 2 {
@@ -124,10 +217,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	output, err := formatBuffer(extensionOf(file), buffer)
+	output, err := process(extensionOf(file), buffer, 0)
 
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
+
+		if unpack.LooksText(output) == false {
+			return
+		}
 	}
 
 	fmt.Print(string(output))

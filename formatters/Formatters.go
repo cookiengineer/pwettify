@@ -80,7 +80,7 @@ func init() {
 	register(tsFormatter, "ts", "mts", "cts")
 	register(tsxFormatter, "tsx")
 
-	register(xmlFormatter, "xml", "xhtml", "xaml", "xsd", "xsl", "xslt", "svg", "rss", "atom", "wsf", "mobileconfig")
+	register(xmlFormatter, "xml", "xhtml", "xaml", "xsd", "xsl", "xslt", "svg", "rss", "atom", "wsf", "mobileconfig", "rels")
 	register(xmlFormatter, "config")
 	register(iniFormatter, "config")
 

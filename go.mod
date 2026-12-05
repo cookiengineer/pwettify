@@ -12,6 +12,7 @@ require (
 	github.com/yeka/zip v0.0.0-20231116150916-03d6312748a9
 	golang.org/x/net v0.41.0
 	gopkg.in/yaml.v3 v3.0.1
+	howett.net/plist v1.0.1
 	mvdan.cc/sh/v3 v3.15.0
 )
 

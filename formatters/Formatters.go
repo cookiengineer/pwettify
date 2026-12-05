@@ -3,6 +3,7 @@ package formatters
 import "pwettify/formatters/batch"
 import "pwettify/formatters/css"
 import "pwettify/formatters/csv"
+import "pwettify/formatters/eml"
 import "pwettify/formatters/golang"
 import "pwettify/formatters/html"
 import "pwettify/formatters/ini"
@@ -14,16 +15,20 @@ import "pwettify/formatters/lua"
 import "pwettify/formatters/mjs"
 import "pwettify/formatters/perl"
 import "pwettify/formatters/php"
+import "pwettify/formatters/plist"
 import "pwettify/formatters/powershell"
 import "pwettify/formatters/python"
+import "pwettify/formatters/reg"
 import "pwettify/formatters/ruby"
 import "pwettify/formatters/shell"
 import "pwettify/formatters/sql"
 import "pwettify/formatters/ts"
+import "pwettify/formatters/toml"
 import "pwettify/formatters/tsx"
 import "pwettify/formatters/vbscript"
 import "pwettify/formatters/xml"
 import "pwettify/formatters/yaml"
+import "pwettify/formatters/yara"
 
 type Formatter struct {
 	Name     string
@@ -47,6 +52,7 @@ func init() {
 	batchFormatter := Formatter{"batch", batch.Supports, batch.Format}
 	cssFormatter := Formatter{"css", css.Supports, css.Format}
 	csvFormatter := Formatter{"csv", csv.Supports, csv.Format}
+	emlFormatter := Formatter{"eml", eml.Supports, eml.Format}
 	golangFormatter := Formatter{"golang", golang.Supports, golang.Format}
 	htmlFormatter := Formatter{"html", html.Supports, html.Format}
 	iniFormatter := Formatter{"ini", ini.Supports, ini.Format}
@@ -58,19 +64,23 @@ func init() {
 	mjsFormatter := Formatter{"mjs", mjs.Supports, mjs.Format}
 	perlFormatter := Formatter{"perl", perl.Supports, perl.Format}
 	phpFormatter := Formatter{"php", php.Supports, php.Format}
+	plistFormatter := Formatter{"plist", plist.Supports, plist.Format}
 	powershellFormatter := Formatter{"powershell", powershell.Supports, powershell.Format}
 	pythonFormatter := Formatter{"python", python.Supports, python.Format}
+	regFormatter := Formatter{"reg", reg.Supports, reg.Format}
 	rubyFormatter := Formatter{"ruby", ruby.Supports, ruby.Format}
 	shellFormatter := Formatter{"shell", shell.Supports, shell.Format}
 	sqlFormatter := Formatter{"sql", sql.Supports, sql.Format}
 	tsFormatter := Formatter{"ts", ts.Supports, ts.Format}
 	tsxFormatter := Formatter{"tsx", tsx.Supports, tsx.Format}
+	tomlFormatter := Formatter{"toml", toml.Supports, toml.Format}
 	tsvFormatter := Formatter{"tsv", csv.Supports, func(buffer []byte) ([]byte, error) {
 		return csv.FormatDelimiter(buffer, '\t')
 	}}
 	vbscriptFormatter := Formatter{"vbscript", vbscript.Supports, vbscript.Format}
 	xmlFormatter := Formatter{"xml", xml.Supports, xml.Format}
 	yamlFormatter := Formatter{"yaml", yaml.Supports, yaml.Format}
+	yaraFormatter := Formatter{"yara", yara.Supports, yara.Format}
 
 	register(batchFormatter, "bat", "cmd")
 
@@ -78,6 +88,8 @@ func init() {
 
 	register(csvFormatter, "csv")
 	register(tsvFormatter, "tsv")
+
+	register(emlFormatter, "eml")
 
 	register(golangFormatter, "go")
 
@@ -96,15 +108,21 @@ func init() {
 
 	register(phpFormatter, "php", "phtml")
 
+	register(plistFormatter, "plist", "entitlements")
+
 	register(powershellFormatter, "ps1", "psm1", "psd1")
 
 	register(pythonFormatter, "py", "pyw")
+
+	register(regFormatter, "reg")
 
 	register(rubyFormatter, "rb", "rake", "gemspec")
 
 	register(shellFormatter, "sh", "bash", "zsh", "mksh")
 
 	register(sqlFormatter, "sql", "ddl", "pgsql", "mysql")
+
+	register(tomlFormatter, "toml")
 
 	register(tsFormatter, "ts", "mts", "cts")
 	register(tsxFormatter, "tsx")
@@ -116,6 +134,8 @@ func init() {
 	register(iniFormatter, "config")
 
 	register(yamlFormatter, "yaml", "yml")
+
+	register(yaraFormatter, "yar", "yara")
 
 	// Ambiguous manifest files: web app manifests are JSON, Windows
 	// application manifests are XML.

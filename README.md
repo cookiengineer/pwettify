@@ -58,6 +58,7 @@ needed:
 - Archives: zip, tar, 7z, rar (common malware archive passwords are tried)
 - Encodings: Base64, hex, UTF-16LE/BE
 - Microsoft Script Encoder: `.vbe`, `.jse`
+- PowerShell: `-EncodedCommand` / `-enc` arguments are decoded
 - PDF: embedded JavaScript is extracted and formatted
 
 Archive entries are printed with `=== path/to/entry ===` separators.
@@ -76,6 +77,8 @@ a pull request!
 
 | Extension | Formatter                 | Package                                                                         |
 |:---------:|:--------------------------|:--------------------------------------------------------------------------------|
+| bat       | [batch](./formatters/batch) | standard library                                                              |
+| cmd       | [batch](./formatters/batch) | standard library                                                              |
 | css       | [css](./formatters/css)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | csv       | [csv](./formatters/csv)   | `encoding/csv`                                                                  |
 | go        | [golang](./formatters/golang) | `go/format`                                                                 |
@@ -84,11 +87,23 @@ a pull request!
 | json      | [json](./formatters/json) | `encoding/json`                                                                 |
 | jsonl     | [jsonl](./formatters/jsonl) | `encoding/json`                                                               |
 | jsx       | [jsx](./formatters/jsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| lua       | [lua](./formatters/lua)   | standard library                                                                |
 | htm       | [html](./formatters/html) | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
 | html      | [html](./formatters/html) | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
 | manifest  | [json](./formatters/json), [xml](./formatters/xml) | `encoding/json`, `encoding/xml`                          |
 | mjs       | [mjs](./formatters/mjs)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| php       |                           |                                                                                 |
+| pl        | [perl](./formatters/perl) | standard library                                                                |
+| pm        | [perl](./formatters/perl) | standard library                                                                |
+| php       | [php](./formatters/php)   | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
+| phtml     | [php](./formatters/php)   | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
+| ps1       | [powershell](./formatters/powershell) | standard library                                                  |
+| psm1      | [powershell](./formatters/powershell) | standard library                                                  |
+| psd1      | [powershell](./formatters/powershell) | standard library                                                  |
+| py        | [python](./formatters/python) | standard library                                                            |
+| pyw       | [python](./formatters/python) | standard library                                                            |
+| rb        | [ruby](./formatters/ruby) | standard library                                                                |
+| rake      | [ruby](./formatters/ruby) | standard library                                                                |
+| gemspec   | [ruby](./formatters/ruby) | standard library                                                                |
 | sh        | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
 | bash      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
 | zsh       | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
@@ -96,6 +111,8 @@ a pull request!
 | sql       | [sql](./formatters/sql)   | standard library                                                                |
 | ts        | [ts](./formatters/ts)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | tsx       | [tsx](./formatters/tsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| vbs       | [vbscript](./formatters/vbscript) | standard library                                                        |
+| vba       | [vbscript](./formatters/vbscript) | standard library                                                        |
 | xml       | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
 | xhtml     | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
 | yaml      | [yaml](./formatters/yaml) | [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3)                         |
@@ -111,6 +128,12 @@ Aliases are registered for common variants:
 - CSV: `tsv`
 - SQL: `ddl`, `pgsql`, `mysql`
 - Shell: `sh`, `bash`, `zsh`, `mksh`
+- PowerShell: `psm1`, `psd1`
+- Python: `pyw`
+- Ruby: `rake`, `gemspec`
+- Perl: `pm`
+- PHP: `phtml`
+- VBScript: `vba`
 
 
 # License

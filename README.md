@@ -29,7 +29,7 @@ to create an issue! Pull requests are also very welcomed here! :)
 ```bash
 cd /path/to/pwettify;
 
-go build ./cmds/pwettify/main.go -o pwettify;
+go build ./cmds/pwettify -o pwettify;
 sudo cp pwettify /usr/bin/pwettify;
 sudo chmod +x /usr/bin/pwettify;
 ```
@@ -37,24 +37,49 @@ sudo chmod +x /usr/bin/pwettify;
 
 ## Usage
 
-Running the `pwettify` command without a file parameter will show a
-list of currently supported file extensions.
-
 ```bash
 # Show Help
 pwettify;
 
-# Example Usage
-pwettify /path/to/raw.json > /path/to/prettified.json;
+# Format a text-like file to stdout
+pwettify format /path/to/raw.json > /path/to/prettified.json;
+
+# Unwrap a container into the current working directory
+cd ~/Investigations/123;
+pwettify unwrap /tmp/evidence/sample.zip;
 ```
 
+`format` prints formatted output to stdout. If the input is a
+container/archive, it exits with an error and shows the matching
+`unwrap` command.
 
-## Automatic Unwrapping
+`unwrap` writes into the current working directory and never modifies the
+input location. Container outputs get a `_pwettified` directory suffix,
+with dots replaced by underscores:
 
-Compressed and encoded inputs are unwrapped automatically; no flags are
-needed:
+```text
+foo.bar.what.ever.zip  ->  ./foo_bar_what_ever_zip_pwettified/
+foo.bar.what.ever.xml  ->  ./foo.bar.what.ever_pwettified.xml
+foo.bar.what.ever.gz   ->  ./foo.bar.what.ever_pwettified.xml
+```
 
-- Compression: gzip, zlib, bzip2, xz, zstd
+If a target already exists, `unwrap` asks for confirmation:
+
+```text
+Output directory ".../foo_zip_pwettified" already exists.
+Remove and recreate it? [Y/n]
+```
+
+Pass `--overwrite` to skip the prompt. In non-interactive environments,
+the target must be removed first or `--overwrite` must be used.
+
+Binary archive entries are kept raw at their original relative paths.
+Containers inside archives are kept raw and additionally unwrapped into
+a nested `_pwettified` directory.
+
+Supported unwrap inputs include:
+
+- Compression: gzip, bzip2, xz, zstd
 - Archives: zip, tar, 7z, rar (common malware archive passwords are tried)
 - Encodings: Base64, hex, UTF-16LE/BE
 - Microsoft Script Encoder: `.vbe`, `.jse`
@@ -65,10 +90,6 @@ needed:
 - Android: `.apk` binary `AndroidManifest.xml` is decoded to XML
 - Outlook: `.msg` headers and body are extracted
 - OOXML: `.docx`/`.xlsx`/`.pptx` XML and `.rels` parts are formatted
-
-Archive entries are printed with `=== path/to/entry ===` separators.
-Binary entries are shown as `[binary, N bytes]`, while text entries are
-formatted with the matching formatter.
 
 Decoded payloads are limited to 256 MiB, archives to 4096 entries, and
 recursive unwrapping to 8 levels to avoid decompression bombs.

@@ -81,6 +81,7 @@ a pull request!
 | cmd       | [batch](./formatters/batch) | standard library                                                              |
 | css       | [css](./formatters/css)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | csv       | [csv](./formatters/csv)   | `encoding/csv`                                                                  |
+| eml       | [eml](./formatters/eml)   | `net/mail`, `mime/multipart`                                                    |
 | go        | [golang](./formatters/golang) | `go/format`                                                                 |
 | ini       | [ini](./formatters/ini)   | standard library                                                                |
 | js        | [js](./formatters/js)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
@@ -96,6 +97,8 @@ a pull request!
 | pm        | [perl](./formatters/perl) | standard library                                                                |
 | php       | [php](./formatters/php)   | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
 | phtml     | [php](./formatters/php)   | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
+| plist     | [plist](./formatters/plist) | `howett.net/plist`                                                            |
+| entitlements | [plist](./formatters/plist) | `howett.net/plist`                                                         |
 | ps1       | [powershell](./formatters/powershell) | standard library                                                  |
 | psm1      | [powershell](./formatters/powershell) | standard library                                                  |
 | psd1      | [powershell](./formatters/powershell) | standard library                                                  |
@@ -104,11 +107,13 @@ a pull request!
 | rb        | [ruby](./formatters/ruby) | standard library                                                                |
 | rake      | [ruby](./formatters/ruby) | standard library                                                                |
 | gemspec   | [ruby](./formatters/ruby) | standard library                                                                |
+| reg       | [reg](./formatters/reg)   | standard library                                                                |
 | sh        | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
 | bash      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
 | zsh       | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
 | mksh      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
 | sql       | [sql](./formatters/sql)   | standard library                                                                |
+| toml      | [toml](./formatters/toml) | standard library                                                                |
 | ts        | [ts](./formatters/ts)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | tsx       | [tsx](./formatters/tsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | vbs       | [vbscript](./formatters/vbscript) | standard library                                                        |
@@ -116,6 +121,8 @@ a pull request!
 | xml       | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
 | xhtml     | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
 | yaml      | [yaml](./formatters/yaml) | [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3)                         |
+| yar       | [yara](./formatters/yara) | standard library                                                                |
+| yara      | [yara](./formatters/yara) | standard library                                                                |
 
 Aliases are registered for common variants:
 
@@ -134,6 +141,8 @@ Aliases are registered for common variants:
 - Perl: `pm`
 - PHP: `phtml`
 - VBScript: `vba`
+- Plist: `entitlements`
+- YARA: `yar`
 
 
 # License

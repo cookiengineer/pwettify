@@ -60,6 +60,11 @@ needed:
 - Microsoft Script Encoder: `.vbe`, `.jse`
 - PowerShell: `-EncodedCommand` / `-enc` arguments are decoded
 - PDF: embedded JavaScript is extracted and formatted
+- Office VBA: macro modules are extracted and decompressed from `.docm`,
+  `.xlsm`, `.pptm`, legacy `.doc`/`.xls`/`.ppt`, and `vbaProject.bin`
+- Android: `.apk` binary `AndroidManifest.xml` is decoded to XML
+- Outlook: `.msg` headers and body are extracted
+- OOXML: `.docx`/`.xlsx`/`.pptx` XML and `.rels` parts are formatted
 
 Archive entries are printed with `=== path/to/entry ===` separators.
 Binary entries are shown as `[binary, N bytes]`, while text entries are

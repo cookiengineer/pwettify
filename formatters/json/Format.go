@@ -1,25 +1,16 @@
 package json
 
+import "bytes"
 import "encoding/json"
 
-func Format(buffer []byte) []byte {
+func Format(buffer []byte) ([]byte, error) {
 
-	result := make([]byte, 0)
+	var result bytes.Buffer
 
-	var data interface{}
-
-	err1 := json.Unmarshal(buffer, &data);
-
-	if err1 == nil {
-
-		formatted, err2 := json.MarshalIndent(data, "", "\t")
-
-		if err2 == nil {
-			result = formatted
-		}
-
+	if err := json.Indent(&result, buffer, "", "\t"); err != nil {
+		return nil, err
 	}
 
-	return result
+	return result.Bytes(), nil
 
 }

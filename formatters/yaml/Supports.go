@@ -4,15 +4,17 @@ import "gopkg.in/yaml.v3"
 
 func Supports(buffer []byte) bool {
 
-	var result bool
 	var data interface{}
 
-	err := yaml.Unmarshal(buffer, &data)
-
-	if err == nil {
-		result = true
+	if err := yaml.Unmarshal(buffer, &data); err != nil {
+		return false
 	}
 
-	return result
+	switch data.(type) {
+	case map[string]interface{}, map[interface{}]interface{}, []interface{}:
+		return true
+	default:
+		return false
+	}
 
 }

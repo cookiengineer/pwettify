@@ -1,9 +1,10 @@
 package js
 
 import "github.com/evanw/esbuild/pkg/api"
+import "fmt"
 import "strings"
 
-func Format(buffer []byte) []byte {
+func Format(buffer []byte) ([]byte, error) {
 
 	result := api.Transform(string(buffer), api.TransformOptions{
 		Loader:            api.LoaderJS,
@@ -14,7 +15,7 @@ func Format(buffer []byte) []byte {
 	})
 
 	if len(result.Errors) != 0 {
-		// Do Nothing?
+		return nil, fmt.Errorf("esbuild: %s", result.Errors[0].Text)
 	}
 
 	lines := strings.Split(string(result.Code), "\n")
@@ -23,7 +24,6 @@ func Format(buffer []byte) []byte {
 		lines[l] = replacePrefix(line, "  ", "\t")
 	}
 
-	return []byte(strings.Join(lines, "\n"))
+	return []byte(strings.Join(lines, "\n")), nil
 
 }
-

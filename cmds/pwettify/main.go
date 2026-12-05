@@ -3,6 +3,7 @@ package main
 import "pwettify/formatters"
 import "fmt"
 import "os"
+import "path/filepath"
 import "sort"
 import "strings"
 
@@ -28,69 +29,107 @@ func showHelp() {
 
 }
 
-func main() {
+func extensionOf(file string) string {
 
-	var file string
-	var buffer []byte
+	extension := filepath.Ext(file)
 
-	if len(os.Args) == 2 {
+	return strings.ToLower(strings.TrimPrefix(extension, "."))
 
-		tmp_file := strings.TrimSpace(os.Args[1])
-		tmp_buffer, err := os.ReadFile(tmp_file)
+}
 
-		if err == nil {
-			file = tmp_file
-			buffer = tmp_buffer
-		}
+func formatBuffer(extension string, buffer []byte) ([]byte, error) {
 
-	}
+	candidates := formatters.Formatters[extension]
 
-	if file != "" && strings.Contains(file, ".") {
+	if len(candidates) > 0 {
 
-		tmp := strings.Split(file, ".")
-		ext := tmp[len(tmp)-1]
+		if len(candidates) == 1 {
 
-		formatter, ok := formatters.Formatters[ext]
+			output, err := candidates[0].Format(buffer)
 
-		if ok == true {
-
-			if formatter.Supports(buffer) {
-
-				formatted := formatter.Format(buffer)
-				fmt.Print(string(formatted))
-
+			if err == nil {
+				return output, nil
 			}
 
-		} else {
+			return buffer, fmt.Errorf("%s: %s", candidates[0].Name, err)
 
-			var formatter formatters.Formatter
-			var found bool
+		}
 
-			for _, other := range formatters.Formatters {
+		matched := false
 
-				if other.Supports(buffer) {
-					formatter = other
-					found = true
-					break
+		for _, candidate := range candidates {
+
+			if candidate.Supports(buffer) {
+
+				matched = true
+
+				output, err := candidate.Format(buffer)
+
+				if err == nil {
+					return output, nil
 				}
 
 			}
 
-			if found == true {
+		}
 
-				formatted := formatter.Format(buffer)
-				fmt.Print(string(formatted))
+		if matched {
+			return buffer, fmt.Errorf("could not format .%s", extension)
+		}
 
-			} else {
-				fmt.Fprintln(os.Stderr, "Unsupported file extension: \"" + ext + "\"")
-				os.Exit(1)
+		for _, candidate := range candidates {
+
+			output, err := candidate.Format(buffer)
+
+			if err == nil {
+				return output, nil
 			}
 
 		}
 
-	} else {
+		return buffer, fmt.Errorf("could not format .%s", extension)
+
+	}
+
+	for _, candidate := range formatters.Detectors {
+
+		if candidate.Supports(buffer) {
+
+			output, err := candidate.Format(buffer)
+
+			if err == nil {
+				return output, nil
+			}
+
+		}
+
+	}
+
+	return buffer, fmt.Errorf("unsupported file extension: %q", extension)
+
+}
+
+func main() {
+
+	if len(os.Args) != 2 {
 		showHelp()
 		os.Exit(1)
 	}
+
+	file := strings.TrimSpace(os.Args[1])
+	buffer, err := os.ReadFile(file)
+
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	output, err := formatBuffer(extensionOf(file), buffer)
+
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+
+	fmt.Print(string(output))
 
 }

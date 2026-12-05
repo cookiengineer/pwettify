@@ -3,34 +3,28 @@ package yaml
 import "gopkg.in/yaml.v3"
 import "bytes"
 
-func Format(buffer []byte) []byte {
+func Format(buffer []byte) ([]byte, error) {
 
 	var result bytes.Buffer
 	var root yaml.Node
 
 	decoder := yaml.NewDecoder(bytes.NewReader(buffer))
 
-	err1 := decoder.Decode(&root)
-
-	if err1 != nil {
-		// Do Nothing?
+	if err := decoder.Decode(&root); err != nil {
+		return nil, err
 	}
 
 	encoder := yaml.NewEncoder(&result)
-	encoder.SetIndent(4) // 4 spaces
+	encoder.SetIndent(4)
 
-	err2 := encoder.Encode(&root)
-
-	if err2 != nil {
-		// Do Nothing?
+	if err := encoder.Encode(&root); err != nil {
+		return nil, err
 	}
 
-	err3 := encoder.Close()
-
-	if err3 != nil {
-		// Do Nothing?
+	if err := encoder.Close(); err != nil {
+		return nil, err
 	}
 
-	return result.Bytes()
+	return result.Bytes(), nil
 
 }

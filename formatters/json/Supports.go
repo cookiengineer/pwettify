@@ -1,16 +1,20 @@
 package json
 
+import "bytes"
 import "encoding/json"
 
 func Supports(buffer []byte) bool {
 
-	var result bool
-	var data interface{}
+	trimmed := bytes.TrimSpace(buffer)
 
-	if err := json.Unmarshal(buffer, &data); err == nil {
-		result = true
+	if len(trimmed) == 0 {
+		return false
 	}
 
-	return result
+	if trimmed[0] != '{' && trimmed[0] != '[' {
+		return false
+	}
+
+	return json.Valid(trimmed)
 
 }

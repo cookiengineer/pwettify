@@ -2,8 +2,9 @@ package xml
 
 import "bytes"
 import "encoding/xml"
+import "io"
 
-func Format(buffer []byte) []byte {
+func Format(buffer []byte) ([]byte, error) {
 
 	var result bytes.Buffer
 
@@ -16,31 +17,22 @@ func Format(buffer []byte) []byte {
 
 		token, err1 := decoder.Token()
 
-		if err1 != nil {
-
-			if err1.Error() == "EOF" {
-				break
-			} else {
-				// Do Nothing?
-			}
-
-		}
-
-		err2 := encoder.EncodeToken(token)
-
-		if err2 != nil {
-			// Do Nothing?
+		if err1 == io.EOF {
 			break
+		} else if err1 != nil {
+			return nil, err1
+		}
+
+		if err2 := encoder.EncodeToken(token); err2 != nil {
+			return nil, err2
 		}
 
 	}
 
-	err3 := encoder.Flush()
-
-	if err3 != nil {
-		// Do Nothing?
+	if err := encoder.Flush(); err != nil {
+		return nil, err
 	}
 
-	return result.Bytes()
+	return result.Bytes(), nil
 
 }

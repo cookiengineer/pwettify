@@ -25,7 +25,6 @@ func renderIndent(result *bytes.Buffer, node *html.Node, depth int) {
 
 	case html.ElementNode:
 
-
 		result.WriteByte('\n')
 
 		for i := 0; i < depth; i++ {
@@ -41,7 +40,7 @@ func renderIndent(result *bytes.Buffer, node *html.Node, depth int) {
 		result.WriteString(">")
 
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			renderIndent(result, child, depth + 1)
+			renderIndent(result, child, depth+1)
 		}
 
 		if node.FirstChild != nil {

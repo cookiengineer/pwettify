@@ -49,6 +49,25 @@ pwettify /path/to/raw.json > /path/to/prettified.json;
 ```
 
 
+## Automatic Unwrapping
+
+Compressed and encoded inputs are unwrapped automatically; no flags are
+needed:
+
+- Compression: gzip, zlib, bzip2, xz, zstd
+- Archives: zip, tar, 7z, rar (common malware archive passwords are tried)
+- Encodings: Base64, hex, UTF-16LE/BE
+- Microsoft Script Encoder: `.vbe`, `.jse`
+- PDF: embedded JavaScript is extracted and formatted
+
+Archive entries are printed with `=== path/to/entry ===` separators.
+Binary entries are shown as `[binary, N bytes]`, while text entries are
+formatted with the matching formatter.
+
+Decoded payloads are limited to 256 MiB, archives to 4096 entries, and
+recursive unwrapping to 8 levels to avoid decompression bombs.
+
+
 # Supported Formats
 
 Some file formats are planned but unsupported right now. If you have
@@ -84,7 +103,7 @@ a pull request!
 Aliases are registered for common variants:
 
 - JSON: `jsonl`, `ndjson`, `geojson`, `har`, `ipynb`
-- XML: `config`, `xaml`, `xsd`, `xsl`, `xslt`, `svg`, `rss`, `atom`, `wsf`, `mobileconfig`
+- XML: `config`, `xaml`, `xsd`, `xsl`, `xslt`, `svg`, `rss`, `atom`, `wsf`, `mobileconfig`, `rels`
 - YAML: `yml`
 - JavaScript: `cjs`
 - TypeScript: `mts`, `cts`

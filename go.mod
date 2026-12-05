@@ -3,6 +3,7 @@ module pwettify
 go 1.26.0
 
 require (
+	github.com/VKCOM/php-parser v0.8.2
 	github.com/bodgit/sevenzip v1.6.0
 	github.com/evanw/esbuild v0.25.6
 	github.com/klauspost/compress v1.18.7

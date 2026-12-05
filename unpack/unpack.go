@@ -7,9 +7,9 @@ import "path"
 import "strings"
 
 const (
-	MaxDecodedSize = 256 << 20
+	MaxDecodedSize = 512 << 20
 	MaxDepth       = 8
-	MaxEntries     = 4096
+	MaxEntries     = 8 * 1024
 )
 
 var ErrTooLarge = errors.New("decoded payload exceeds size limit")

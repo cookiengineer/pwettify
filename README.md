@@ -96,8 +96,9 @@ Supported unwrap inputs include:
 - Outlook: `.msg` headers and body are extracted
 - OOXML: `.docx`/`.xlsx`/`.pptx` XML and `.rels` parts are formatted
 
-Decoded payloads are limited to 256 MiB, archives to 4096 entries, and
-recursive unwrapping to 8 levels to avoid decompression bombs.
+Decoded payloads are limited to 512 MiB file size, archives are limited to
+8192 entries, and recursive unwrapping limited to 8 levels to avoid
+decompression bombs (or "ZIP bombs").
 
 
 # Supported Formats
@@ -107,7 +108,7 @@ a nice way to support them in pure go, please don't hesitate to make
 a pull request!
 
 | Extension    | Formatter                                          | Package                                                                         |
-|:------------:|:---------------------------------------------------|:--------------------------------------------------------------------------------|
+|:-------------|:---------------------------------------------------|:--------------------------------------------------------------------------------|
 | bat          | [batch](./formatters/batch)                        | standard library                                                                |
 | cmd          | [batch](./formatters/batch)                        | standard library                                                                |
 | css          | [css](./formatters/css)                            | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |

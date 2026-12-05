@@ -1,27 +1,27 @@
 
 # pwettify
 
-Standalone prettifier / formatter for the command line, which runs
-on the target machine without having to install additional packages
-and/or dependencies.
+The Malware Reverse Engineer's standalone prettifier for the command
+line, which runs on the target machine without having to install
+additional packages or dependencies.
 
 
 # Motivation
 
-I got annoyed by Perl's and Python's messed up ecosystem for simple
+I got annoyed by the messed up Perl and Python ecosystem for simple
 tools like prettifiers, where an installation on a system took me
 more than half an hour of managing outdated dependencies and
 packages on AUR.
 
 This project is my attempt of supporting the most important file formats
-in terms of de-minifying them which I need for reverse engineering apps
-and programs on a daily basis.
+in terms of de-minifying them which I need for my malware reverse
+engineering tasks and program analysis I do on an almost daily basis.
 
-The idea is to keep the codebase as small as possible and to use the
-standard libraries wherever possible.
+The idea is to try to keep the codebase as small as possible while using
+the standard libraries wherever possible.
 
-If there's a file format that is currently unsupported, don't hesitate
-to create an issue! Pull requests are also very welcomed here! :)
+If there's an important file format that is currently unsupported, don't
+hesitate to create an issue! Pull requests are also very welcomed here! :)
 
 
 ## Building
@@ -58,10 +58,12 @@ input location. Container outputs get a `_pwettified` directory suffix,
 with dots replaced by underscores:
 
 ```text
-foo.bar.what.ever.zip  ->  ./foo_bar_what_ever_zip_pwettified/
-foo.bar.what.ever.xml  ->  ./foo.bar.what.ever_pwettified.xml
-foo.bar.what.ever.gz   ->  ./foo.bar.what.ever_pwettified.xml
+foo.bar.what.ever.xml formats to ./foo.bar.what.ever_pwettified.xml
+foo.bar.what.ever.zip unwraps to ./foo_bar_what_ever_zip_pwettified/
+foo.bar.what.ever.gz  unwraps to ./foo.bar.what.ever_pwettified.xml
 ```
+
+## Unwrap Usage
 
 If a target already exists, `unwrap` asks for confirmation:
 
@@ -70,12 +72,15 @@ Output directory ".../foo_zip_pwettified" already exists.
 Remove and recreate it? [Y/n]
 ```
 
-Pass `--overwrite` to skip the prompt. In non-interactive environments,
-the target must be removed first or `--overwrite` must be used.
+Pass the `--overwrite` flag to skip the prompt. In non-interactive
+environments, the target must be removed first or the `--overwrite`
+flag must be used.
 
 Binary archive entries are kept raw at their original relative paths.
-Containers inside archives are kept raw and additionally unwrapped into
-a nested `_pwettified` directory.
+Containers inside archives are kept raw and are additionally unwrapped
+into a nested `_pwettified` directory.
+
+### Unwrap Limitations
 
 Supported unwrap inputs include:
 
@@ -101,54 +106,54 @@ Some file formats are planned but unsupported right now. If you have
 a nice way to support them in pure go, please don't hesitate to make
 a pull request!
 
-| Extension | Formatter                 | Package                                                                         |
-|:---------:|:--------------------------|:--------------------------------------------------------------------------------|
-| bat       | [batch](./formatters/batch) | standard library                                                              |
-| cmd       | [batch](./formatters/batch) | standard library                                                              |
-| css       | [css](./formatters/css)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| csv       | [csv](./formatters/csv)   | `encoding/csv`                                                                  |
-| eml       | [eml](./formatters/eml)   | `net/mail`, `mime/multipart`                                                    |
-| go        | [golang](./formatters/golang) | `go/format`                                                                 |
-| ini       | [ini](./formatters/ini)   | standard library                                                                |
-| js        | [js](./formatters/js)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| json      | [json](./formatters/json) | `encoding/json`                                                                 |
-| jsonl     | [jsonl](./formatters/jsonl) | `encoding/json`                                                               |
-| jsx       | [jsx](./formatters/jsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| lua       | [lua](./formatters/lua)   | standard library                                                                |
-| htm       | [html](./formatters/html) | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
-| html      | [html](./formatters/html) | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
-| manifest  | [json](./formatters/json), [xml](./formatters/xml) | `encoding/json`, `encoding/xml`                          |
-| mjs       | [mjs](./formatters/mjs)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| pl        | [perl](./formatters/perl) | standard library                                                                |
-| pm        | [perl](./formatters/perl) | standard library                                                                |
-| php       | [php](./formatters/php)   | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
-| phtml     | [php](./formatters/php)   | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
-| plist     | [plist](./formatters/plist) | `howett.net/plist`                                                            |
-| entitlements | [plist](./formatters/plist) | `howett.net/plist`                                                         |
-| ps1       | [powershell](./formatters/powershell) | standard library                                                  |
-| psm1      | [powershell](./formatters/powershell) | standard library                                                  |
-| psd1      | [powershell](./formatters/powershell) | standard library                                                  |
-| py        | [python](./formatters/python) | standard library                                                            |
-| pyw       | [python](./formatters/python) | standard library                                                            |
-| rb        | [ruby](./formatters/ruby) | standard library                                                                |
-| rake      | [ruby](./formatters/ruby) | standard library                                                                |
-| gemspec   | [ruby](./formatters/ruby) | standard library                                                                |
-| reg       | [reg](./formatters/reg)   | standard library                                                                |
-| sh        | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
-| bash      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
-| zsh       | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
-| mksh      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
-| sql       | [sql](./formatters/sql)   | standard library                                                                |
-| toml      | [toml](./formatters/toml) | standard library                                                                |
-| ts        | [ts](./formatters/ts)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| tsx       | [tsx](./formatters/tsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| vbs       | [vbscript](./formatters/vbscript) | standard library                                                        |
-| vba       | [vbscript](./formatters/vbscript) | standard library                                                        |
-| xml       | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
-| xhtml     | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
-| yaml      | [yaml](./formatters/yaml) | [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3)                         |
-| yar       | [yara](./formatters/yara) | standard library                                                                |
-| yara      | [yara](./formatters/yara) | standard library                                                                |
+| Extension    | Formatter                                          | Package                                                                         |
+|:------------:|:---------------------------------------------------|:--------------------------------------------------------------------------------|
+| bat          | [batch](./formatters/batch)                        | standard library                                                                |
+| cmd          | [batch](./formatters/batch)                        | standard library                                                                |
+| css          | [css](./formatters/css)                            | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| csv          | [csv](./formatters/csv)                            | `encoding/csv`                                                                  |
+| eml          | [eml](./formatters/eml)                            | `net/mail`, `mime/multipart`                                                    |
+| go           | [golang](./formatters/golang)                      | `go/format`                                                                     |
+| ini          | [ini](./formatters/ini)                            | standard library                                                                |
+| js           | [js](./formatters/js)                              | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| json         | [json](./formatters/json)                          | `encoding/json`                                                                 |
+| jsonl        | [jsonl](./formatters/jsonl)                        | `encoding/json`                                                                 |
+| jsx          | [jsx](./formatters/jsx)                            | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| lua          | [lua](./formatters/lua)                            | standard library                                                                |
+| htm          | [html](./formatters/html)                          | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
+| html         | [html](./formatters/html)                          | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
+| manifest     | [json](./formatters/json), [xml](./formatters/xml) | `encoding/json`, `encoding/xml`                                                 |
+| mjs          | [mjs](./formatters/mjs)                            | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| pl           | [perl](./formatters/perl)                          | standard library                                                                |
+| pm           | [perl](./formatters/perl)                          | standard library                                                                |
+| php          | [php](./formatters/php)                            | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
+| phtml        | [php](./formatters/php)                            | [github.com/VKCOM/php-parser](https://pkg.go.dev/github.com/VKCOM/php-parser)   |
+| plist        | [plist](./formatters/plist)                        | `howett.net/plist`                                                              |
+| entitlements | [plist](./formatters/plist)                        | `howett.net/plist`                                                              |
+| ps1          | [powershell](./formatters/powershell)              | standard library                                                                |
+| psm1         | [powershell](./formatters/powershell)              | standard library                                                                |
+| psd1         | [powershell](./formatters/powershell)              | standard library                                                                |
+| py           | [python](./formatters/python)                      | standard library                                                                |
+| pyw          | [python](./formatters/python)                      | standard library                                                                |
+| rb           | [ruby](./formatters/ruby)                          | standard library                                                                |
+| rake         | [ruby](./formatters/ruby)                          | standard library                                                                |
+| gemspec      | [ruby](./formatters/ruby)                          | standard library                                                                |
+| reg          | [reg](./formatters/reg)                            | standard library                                                                |
+| sh           | [shell](./formatters/shell)                        | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                      |
+| bash         | [shell](./formatters/shell)                        | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                      |
+| zsh          | [shell](./formatters/shell)                        | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                      |
+| mksh         | [shell](./formatters/shell)                        | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                      |
+| sql          | [sql](./formatters/sql)                            | standard library                                                                |
+| toml         | [toml](./formatters/toml)                          | standard library                                                                |
+| ts           | [ts](./formatters/ts)                              | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| tsx          | [tsx](./formatters/tsx)                            | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
+| vbs          | [vbscript](./formatters/vbscript)                  | standard library                                                                |
+| vba          | [vbscript](./formatters/vbscript)                  | standard library                                                                |
+| xml          | [xml](./formatters/xml)                            | `encoding/xml`                                                                  |
+| xhtml        | [xml](./formatters/xml)                            | `encoding/xml`                                                                  |
+| yaml         | [yaml](./formatters/yaml)                          | [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3)                         |
+| yar          | [yara](./formatters/yara)                          | standard library                                                                |
+| yara         | [yara](./formatters/yara)                          | standard library                                                                |
 
 Aliases are registered for common variants:
 
@@ -173,5 +178,6 @@ Aliases are registered for common variants:
 
 # License
 
-AGPL3
+This project is released under the AGPL-3.0 license.
+See [LICENSE](./LICENSE.txt) for details.
 

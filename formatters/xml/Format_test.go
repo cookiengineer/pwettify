@@ -25,10 +25,58 @@ func TestFormatPreservesComments(t *testing.T) {
 
 }
 
-func TestFormatRejectsInvalidXML(t *testing.T) {
+func TestFormatPreservesNamespaces(t *testing.T) {
 
-	if _, err := Format([]byte("<root>")); err == nil {
-		t.Fatalf("expected an error for invalid XML")
+	input := []byte(`<?xml version="1.0"?><workbook xmlns="urn:main" xmlns:r="urn:rel"><sheet r:id="rId1"/></workbook>`)
+
+	output, err := Format(input)
+
+	if err != nil {
+		t.Fatalf("Format returned error: %v", err)
+	}
+
+	result := string(output)
+
+	if strings.Count(result, "xmlns=") != 1 {
+		t.Fatalf("namespace declaration was duplicated:\n%s", result)
+	}
+
+	if strings.Contains(result, `xmlns:r="urn:rel"`) == false {
+		t.Fatalf("namespace prefix was lost:\n%s", result)
+	}
+
+}
+
+func TestFormatCDATAAndDeclaration(t *testing.T) {
+
+	input := []byte(`<?xml version="1.0"?><!DOCTYPE root><root><![CDATA[<raw>]]></root>`)
+
+	output, err := Format(input)
+
+	if err != nil {
+		t.Fatalf("Format returned error: %v", err)
+	}
+
+	result := string(output)
+
+	if strings.Contains(result, "<!DOCTYPE root>") == false || strings.Contains(result, "<![CDATA[<raw>]]>") == false {
+		t.Fatalf("declaration or CDATA was lost:\n%s", result)
+	}
+
+}
+
+func TestFormatPreservesWhitespaceText(t *testing.T) {
+
+	input := []byte(`<?xml version="1.0"?><root><t xml:space="preserve"> text </t></root>`)
+
+	output, err := Format(input)
+
+	if err != nil {
+		t.Fatalf("Format returned error: %v", err)
+	}
+
+	if strings.Contains(string(output), `<t xml:space="preserve"> text </t>`) == false {
+		t.Fatalf("whitespace text was changed:\n%s", output)
 	}
 
 }

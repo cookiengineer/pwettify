@@ -1,38 +1,133 @@
 package xml
 
-import "bytes"
-import "encoding/xml"
-import "io"
+import "strings"
+
+type formatter struct {
+	buffer         strings.Builder
+	indent         int
+	lineHasContent bool
+}
 
 func Format(buffer []byte) ([]byte, error) {
 
-	var result bytes.Buffer
+	tokens := tokenize(string(buffer))
 
-	decoder := xml.NewDecoder(bytes.NewReader(buffer))
+	current := &formatter{}
 
-	encoder := xml.NewEncoder(&result)
-	encoder.Indent("", "\t")
+	for index := 0; index < len(tokens); index++ {
 
-	for {
+		item := tokens[index]
 
-		token, err1 := decoder.Token()
+		switch item.kind {
 
-		if err1 == io.EOF {
-			break
-		} else if err1 != nil {
-			return nil, err1
-		}
+		case tokenText:
 
-		if err2 := encoder.EncodeToken(token); err2 != nil {
-			return nil, err2
+			trimmed := strings.TrimSpace(item.text)
+
+			if trimmed == "" {
+				continue
+			}
+
+			current.write(trimmed)
+			current.newline()
+
+		case tokenComment, tokenCDATA, tokenInstruction, tokenDeclaration:
+
+			current.write(item.text)
+			current.newline()
+
+		case tokenSelf:
+
+			current.write(item.text)
+			current.newline()
+
+		case tokenStart:
+
+			if skip, ok := isSimpleElement(tokens, index); ok {
+
+				current.write(tokens[index].text)
+
+				if skip == 2 {
+					current.write(tokens[index+1].text)
+				}
+
+				current.write(tokens[index+skip].text)
+				current.newline()
+				index += skip
+				continue
+
+			}
+
+			current.write(item.text)
+			current.newline()
+			current.indent++
+
+		case tokenEnd:
+
+			current.newline()
+
+			if current.indent > 0 {
+				current.indent--
+			}
+
+			current.write(item.text)
+			current.newline()
+
 		}
 
 	}
 
-	if err := encoder.Flush(); err != nil {
-		return nil, err
+	return current.finish(), nil
+
+}
+
+func (f *formatter) write(value string) {
+
+	if f.lineHasContent == false {
+
+		for index := 0; index < f.indent; index++ {
+			f.buffer.WriteByte('\t')
+		}
+
+		f.lineHasContent = true
+
 	}
 
-	return result.Bytes(), nil
+	f.buffer.WriteString(value)
+
+}
+
+func (f *formatter) newline() {
+
+	if f.lineHasContent == false {
+		return
+	}
+
+	output := f.buffer.String()
+	end := len(output)
+
+	for end > 0 && (output[end-1] == ' ' || output[end-1] == '\t') {
+		end--
+	}
+
+	if end != len(output) {
+		f.buffer.Reset()
+		f.buffer.WriteString(output[:end])
+	}
+
+	f.buffer.WriteByte('\n')
+	f.lineHasContent = false
+
+}
+
+func (f *formatter) finish() []byte {
+
+	output := strings.TrimRight(f.buffer.String(), " \t\n")
+
+	if output == "" {
+		return []byte{}
+	}
+
+	return []byte(output + "\n")
 
 }

@@ -109,18 +109,18 @@ func TestFormatBufferConfigCandidates(t *testing.T) {
 
 }
 
-func TestFormatBufferMalformedCandidatePassesThrough(t *testing.T) {
+func TestFormatBufferMalformedCandidate(t *testing.T) {
 
 	input := []byte(`<?xml version="1.0"?><config>`)
 
 	output, err := formatBuffer("config", input)
 
-	if err == nil {
-		t.Fatalf("expected an error for malformed XML")
+	if err != nil {
+		t.Fatalf("formatBuffer returned error: %v", err)
 	}
 
-	if string(output) != string(input) {
-		t.Fatalf("input was not passed through unchanged:\n%s", output)
+	if strings.Contains(string(output), "<config>") == false {
+		t.Fatalf("XML content was lost:\n%s", output)
 	}
 
 }

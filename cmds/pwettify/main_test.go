@@ -4,9 +4,11 @@ import "archive/zip"
 import "bytes"
 import "compress/gzip"
 import "encoding/base64"
+import "encoding/binary"
 import "encoding/hex"
 import "strings"
 import "testing"
+import "unicode/utf16"
 
 func TestExtensionOf(t *testing.T) {
 
@@ -216,8 +218,33 @@ func TestProcessVBE(t *testing.T) {
 		t.Fatalf("process returned error: %v", err)
 	}
 
-	if string(output) != `MsgBox "Hello"` {
+	if string(output) != "MsgBox \"Hello\"\n" {
 		t.Fatalf("unexpected VBE output: %q", output)
+	}
+
+}
+
+func TestProcessPowerShellEncodedCommand(t *testing.T) {
+
+	command := `Write-Host "hi"`
+	units := utf16.Encode([]rune(command))
+	raw := make([]byte, len(units)*2)
+
+	for index, unit := range units {
+		binary.LittleEndian.PutUint16(raw[index*2:], unit)
+	}
+
+	encoded := base64.StdEncoding.EncodeToString(raw)
+	input := []byte("powershell.exe -EncodedCommand " + encoded + "\n")
+
+	output, err := process("ps1", input, 0)
+
+	if err != nil {
+		t.Fatalf("process returned error: %v", err)
+	}
+
+	if strings.Contains(string(output), command) == false {
+		t.Fatalf("decoded command was missing:\n%s", output)
 	}
 
 }

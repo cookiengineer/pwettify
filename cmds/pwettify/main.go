@@ -119,6 +119,14 @@ func process(extension string, buffer []byte, depth int) ([]byte, error) {
 		return buffer, fmt.Errorf("maximum unwrap depth exceeded")
 	}
 
+	if extension == "ps1" || extension == "psm1" || extension == "psd1" {
+
+		if decoded, ok := unpack.DecodePowerShellEncodedCommands(buffer); ok {
+			buffer = decoded
+		}
+
+	}
+
 	if extension == "vbe" || extension == "jse" {
 
 		if decoded, ok := unpack.DecodeVBE(buffer); ok {

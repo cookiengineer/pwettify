@@ -6,7 +6,7 @@ line, which runs on the target machine without having to install
 additional packages or dependencies.
 
 
-# Motivation
+## Motivation
 
 I got annoyed by the messed up Perl and Python ecosystem for simple
 tools like prettifiers, where an installation on a system took me
@@ -29,8 +29,9 @@ hesitate to create an issue! Pull requests are also very welcomed here! :)
 ```bash
 cd /path/to/pwettify;
 
-go build ./cmds/pwettify -o pwettify;
-sudo cp pwettify /usr/bin/pwettify;
+make build;
+
+sudo cp ./pwettify /usr/bin/pwettify;
 sudo chmod +x /usr/bin/pwettify;
 ```
 
@@ -100,6 +101,15 @@ Decoded payloads are limited to 512 MiB file size, archives are limited to
 8192 entries, and recursive unwrapping limited to 8 levels to avoid
 decompression bombs (or "ZIP bombs").
 
+## Testing
+
+```bash
+cd /path/to/pwettify;
+
+make fmt;
+make vet;
+make test;
+```
 
 # Supported Formats
 
@@ -156,7 +166,9 @@ a pull request!
 | yar          | [yara](./formatters/yara)                          | standard library                                                                |
 | yara         | [yara](./formatters/yara)                          | standard library                                                                |
 
-Aliases are registered for common variants:
+## Alias Formats
+
+File extension aliases are registered for common variants:
 
 - JSON: `jsonl`, `ndjson`, `geojson`, `har`, `ipynb`
 - XML: `config`, `xaml`, `xsd`, `xsl`, `xslt`, `svg`, `rss`, `atom`, `wsf`, `mobileconfig`, `rels`

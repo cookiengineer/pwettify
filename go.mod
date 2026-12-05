@@ -13,6 +13,7 @@ require (
 	github.com/ulikunitz/xz v0.5.15
 	github.com/yeka/zip v0.0.0-20231116150916-03d6312748a9
 	golang.org/x/net v0.41.0
+	golang.org/x/term v0.48.0
 	golang.org/x/text v0.26.0
 	gopkg.in/yaml.v3 v3.0.1
 	howett.net/plist v1.0.1

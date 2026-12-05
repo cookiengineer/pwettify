@@ -7,16 +7,38 @@ import "io"
 import "strings"
 import "time"
 
+type MSGMessage struct {
+	Subject     string
+	Sender      string
+	SenderEmail string
+	To          string
+	Cc          string
+	Date        string
+	Body        string
+}
+
 func ExtractMSG(buffer []byte) ([]byte, bool) {
 
-	if IsCFB(buffer) == false {
+	message, ok := ExtractMSGParts(buffer)
+
+	if ok == false {
 		return nil, false
+	}
+
+	return formatMSGMessage(message), true
+
+}
+
+func ExtractMSGParts(buffer []byte) (MSGMessage, bool) {
+
+	if IsCFB(buffer) == false {
+		return MSGMessage{}, false
 	}
 
 	reader, err := mscfb.New(bytes.NewReader(buffer))
 
 	if err != nil {
-		return nil, false
+		return MSGMessage{}, false
 	}
 
 	streams := make(map[string][]byte)
@@ -28,7 +50,7 @@ func ExtractMSG(buffer []byte) ([]byte, bool) {
 		if err == io.EOF {
 			break
 		} else if err != nil {
-			return nil, false
+			return MSGMessage{}, false
 		}
 
 		if entry.FileInfo().IsDir() || entry.Size <= 0 || entry.Size > MaxDecodedSize {
@@ -51,68 +73,88 @@ func ExtractMSG(buffer []byte) ([]byte, bool) {
 
 	}
 
-	return formatMSGStreams(streams)
+	return msgMessageFromStreams(streams)
 
 }
 
 func formatMSGStreams(streams map[string][]byte) ([]byte, bool) {
 
-	subject := msgString(streams, "0037")
-	body := msgString(streams, "1000")
-	sender := msgString(streams, "0c1a")
-	senderEmail := msgString(streams, "0c1f")
-	to := msgString(streams, "0e04")
-	cc := msgString(streams, "0e03")
-	date := msgTime(streams, "0039")
+	message, ok := msgMessageFromStreams(streams)
 
-	if date == "" {
-		date = msgTime(streams, "0e06")
-	}
-
-	if subject == "" && body == "" && sender == "" && senderEmail == "" && to == "" && cc == "" {
+	if ok == false {
 		return nil, false
 	}
 
-	var result strings.Builder
+	return formatMSGMessage(message), true
 
-	if subject != "" {
-		result.WriteString("Subject: " + subject + "\n")
+}
+
+func msgMessageFromStreams(streams map[string][]byte) (MSGMessage, bool) {
+
+	message := MSGMessage{
+		Subject:     msgString(streams, "0037"),
+		Body:        msgString(streams, "1000"),
+		Sender:      msgString(streams, "0c1a"),
+		SenderEmail: msgString(streams, "0c1f"),
+		To:          msgString(streams, "0e04"),
+		Cc:          msgString(streams, "0e03"),
+		Date:        msgTime(streams, "0039"),
 	}
 
-	if sender != "" {
-		value := sender
+	if message.Date == "" {
+		message.Date = msgTime(streams, "0e06")
+	}
 
-		if senderEmail != "" && strings.Contains(sender, senderEmail) == false {
-			value += " <" + senderEmail + ">"
+	if message.Subject == "" && message.Body == "" && message.Sender == "" && message.SenderEmail == "" && message.To == "" && message.Cc == "" {
+		return MSGMessage{}, false
+	}
+
+	return message, true
+
+}
+
+func formatMSGMessage(message MSGMessage) []byte {
+
+	var result strings.Builder
+
+	if message.Subject != "" {
+		result.WriteString("Subject: " + message.Subject + "\n")
+	}
+
+	if message.Sender != "" {
+		value := message.Sender
+
+		if message.SenderEmail != "" && strings.Contains(message.Sender, message.SenderEmail) == false {
+			value += " <" + message.SenderEmail + ">"
 		}
 
 		result.WriteString("From: " + value + "\n")
-	} else if senderEmail != "" {
-		result.WriteString("From: " + senderEmail + "\n")
+	} else if message.SenderEmail != "" {
+		result.WriteString("From: " + message.SenderEmail + "\n")
 	}
 
-	if to != "" {
-		result.WriteString("To: " + to + "\n")
+	if message.To != "" {
+		result.WriteString("To: " + message.To + "\n")
 	}
 
-	if cc != "" {
-		result.WriteString("Cc: " + cc + "\n")
+	if message.Cc != "" {
+		result.WriteString("Cc: " + message.Cc + "\n")
 	}
 
-	if date != "" {
-		result.WriteString("Date: " + date + "\n")
+	if message.Date != "" {
+		result.WriteString("Date: " + message.Date + "\n")
 	}
 
 	result.WriteByte('\n')
-	result.WriteString(strings.ReplaceAll(body, "\r\n", "\n"))
+	result.WriteString(strings.ReplaceAll(message.Body, "\r\n", "\n"))
 
 	output := strings.TrimRight(result.String(), " \t\n")
 
 	if output == "" {
-		return nil, false
+		return []byte{}
 	}
 
-	return []byte(output + "\n"), true
+	return []byte(output + "\n")
 
 }
 

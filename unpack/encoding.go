@@ -29,6 +29,18 @@ func decodeUTF16(buffer []byte) ([]byte, string, error) {
 
 }
 
+func DecodeBase64(buffer []byte) ([]byte, string, error) {
+	return decodeBase64(buffer)
+}
+
+func DecodeHex(buffer []byte) ([]byte, string, error) {
+	return decodeHex(buffer)
+}
+
+func DecodeUTF16(buffer []byte) ([]byte, string, error) {
+	return decodeUTF16(buffer)
+}
+
 func detectBase64(buffer []byte) bool {
 
 	compact := compactBase64(buffer)

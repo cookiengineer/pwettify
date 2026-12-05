@@ -15,6 +15,26 @@ var pdfScriptPattern = regexp.MustCompile(`/(?:JS|JavaScript)\b`)
 
 func ExtractPDFJavaScript(buffer []byte) ([]byte, bool) {
 
+	scripts, ok := ExtractPDFScripts(buffer)
+
+	if ok == false {
+		return nil, false
+	}
+
+	var result strings.Builder
+
+	for index, script := range scripts {
+		fmt.Fprintf(&result, "// === PDF JavaScript %d ===\n", index+1)
+		result.WriteString(script)
+		result.WriteString("\n")
+	}
+
+	return []byte(result.String()), true
+
+}
+
+func ExtractPDFScripts(buffer []byte) ([]string, bool) {
+
 	if bytes.HasPrefix(buffer, []byte("%PDF-")) == false {
 		return nil, false
 	}
@@ -64,15 +84,7 @@ func ExtractPDFJavaScript(buffer []byte) ([]byte, bool) {
 		return nil, false
 	}
 
-	var result strings.Builder
-
-	for index, script := range scripts {
-		fmt.Fprintf(&result, "// === PDF JavaScript %d ===\n", index+1)
-		result.WriteString(script)
-		result.WriteString("\n")
-	}
-
-	return []byte(result.String()), true
+	return scripts, true
 
 }
 

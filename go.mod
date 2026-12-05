@@ -1,10 +1,12 @@
 module pwettify
 
-go 1.24.4
+go 1.26.0
 
 require (
-	github.com/evanw/esbuild v0.25.6 // indirect
-	golang.org/x/net v0.41.0 // indirect
-	golang.org/x/sys v0.33.0 // indirect
-	gopkg.in/yaml.v3 v3.0.1 // indirect
+	github.com/evanw/esbuild v0.25.6
+	golang.org/x/net v0.41.0
+	gopkg.in/yaml.v3 v3.0.1
+	mvdan.cc/sh/v3 v3.15.0
 )
+
+require golang.org/x/sys v0.50.0 // indirect

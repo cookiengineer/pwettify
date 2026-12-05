@@ -58,22 +58,40 @@ a pull request!
 | Extension | Formatter                 | Package                                                                         |
 |:---------:|:--------------------------|:--------------------------------------------------------------------------------|
 | css       | [css](./formatters/css)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
-| csv       |                           |                                                                                 |
-| ini       |                           |                                                                                 |
+| csv       | [csv](./formatters/csv)   | `encoding/csv`                                                                  |
+| go        | [golang](./formatters/golang) | `go/format`                                                                 |
+| ini       | [ini](./formatters/ini)   | standard library                                                                |
 | js        | [js](./formatters/js)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | json      | [json](./formatters/json) | `encoding/json`                                                                 |
+| jsonl     | [jsonl](./formatters/jsonl) | `encoding/json`                                                               |
 | jsx       | [jsx](./formatters/jsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | htm       | [html](./formatters/html) | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
 | html      | [html](./formatters/html) | [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html)               |
-| manifest  | [json](./formatters/json) | `encoding/json`                                                                 |
+| manifest  | [json](./formatters/json), [xml](./formatters/xml) | `encoding/json`, `encoding/xml`                          |
 | mjs       | [mjs](./formatters/mjs)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | php       |                           |                                                                                 |
-| sql       |                           |                                                                                 |
+| sh        | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
+| bash      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
+| zsh       | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
+| mksh      | [shell](./formatters/shell) | [mvdan.cc/sh/v3](https://pkg.go.dev/mvdan.cc/sh/v3/syntax)                    |
+| sql       | [sql](./formatters/sql)   | standard library                                                                |
 | ts        | [ts](./formatters/ts)     | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | tsx       | [tsx](./formatters/tsx)   | [github.com/evanw/esbuild](https://pkg.go.dev/github.com/evanw/esbuild/pkg/api) |
 | xml       | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
 | xhtml     | [xml](./formatters/xml)   | `encoding/xml`                                                                  |
 | yaml      | [yaml](./formatters/yaml) | [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3)                         |
+
+Aliases are registered for common variants:
+
+- JSON: `jsonl`, `ndjson`, `geojson`, `har`, `ipynb`
+- XML: `config`, `xaml`, `xsd`, `xsl`, `xslt`, `svg`, `rss`, `atom`, `wsf`, `mobileconfig`
+- YAML: `yml`
+- JavaScript: `cjs`
+- TypeScript: `mts`, `cts`
+- INI: `cfg`, `conf`, `properties`, `editorconfig`, `gitconfig`, `desktop`, `inf`, `url`, `env`, `service`
+- CSV: `tsv`
+- SQL: `ddl`, `pgsql`, `mysql`
+- Shell: `sh`, `bash`, `zsh`, `mksh`
 
 
 # License
